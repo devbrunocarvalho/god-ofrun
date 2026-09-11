@@ -109,17 +109,55 @@ export default async function handler(req, res) {
       notification_urls: [`${SITE_URL}/api/webhook`]
     };
 
-    const response = await fetch(`${PAGBANK_API_BASE}/checkouts`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${PAGBANK_TOKEN}`,
-        "Content-Type": "application/json",
-        Accept: "application/json"
+  // LOG TEMPORÁRIO PARA HOMOLOGAÇÃO PAGBANK
+// Só registra quando estivermos no Sandbox.
+// O token NÃO é registrado.
+if (PAGBANK_API_BASE.includes("sandbox")) {
+  console.log("=== PAGBANK HOMOLOGACAO - REQUEST ===");
+  console.log(
+    JSON.stringify(
+      {
+        method: "POST",
+        endpoint: `${PAGBANK_API_BASE}/checkouts`,
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+          Authorization: "Bearer [TOKEN OCULTO]"
+        },
+        body: payload
       },
-      body: JSON.stringify(payload)
-    });
+      null,
+      2
+    )
+  );
+}
 
-    const data = await response.json();
+const response = await fetch(`${PAGBANK_API_BASE}/checkouts`, {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${PAGBANK_TOKEN}`,
+    "Content-Type": "application/json",
+    Accept: "application/json"
+  },
+  body: JSON.stringify(payload)
+});
+
+const data = await response.json();
+
+if (PAGBANK_API_BASE.includes("sandbox")) {
+  console.log("=== PAGBANK HOMOLOGACAO - RESPONSE ===");
+  console.log(
+    JSON.stringify(
+      {
+        status: response.status,
+        statusText: response.statusText,
+        body: data
+      },
+      null,
+      2
+    )
+  );
+}
 
     if (!response.ok) {
       console.error("PagBank checkout error:", data);
