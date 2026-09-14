@@ -1,22 +1,114 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Inscrição recebida | God of Run</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050505" />
+  <title>Pagamento | God of Run</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #050505;
+      color: #fff;
+      font-family: Montserrat, sans-serif;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .card {
+      width: min(620px, 100%);
+      border: 1px solid #292929;
+      border-radius: 24px;
+      background: #0d0d0d;
+      padding: 36px;
+      text-align: center;
+    }
+    .tag {
+      color: #f4c400;
+      font-weight: 800;
+      letter-spacing: .08em;
+      font-size: .78rem;
+    }
+    h1 {
+      font-family: "Bebas Neue", sans-serif;
+      font-size: clamp(2.8rem, 8vw, 5rem);
+      margin: 10px 0;
+      line-height: .95;
+    }
+    p { color: #c7c7c7; line-height: 1.7; }
+    .status {
+      margin: 24px 0;
+      padding: 16px;
+      border-radius: 14px;
+      background: #151515;
+      font-weight: 700;
+    }
+    .btn {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 14px 22px;
+      border-radius: 999px;
+      background: #f4c400;
+      color: #050505;
+      font-weight: 800;
+      text-decoration: none;
+    }
+  </style>
 </head>
 <body>
-  <main style="min-height:100vh;display:grid;place-items:center;padding:24px;background:#050505">
-    <section style="max-width:620px;text-align:center;border:1px solid rgba(242,201,76,.25);border-radius:18px;padding:36px;background:#0d0d0d">
-      <p class="eyebrow">GOD OF RUN</p>
-      <h1 style="font-size:4.3rem">Inscrição recebida.</h1>
-      <p style="color:#aaa69a">
-        O pagamento foi iniciado. A confirmação definitiva da inscrição deve ocorrer somente
-        após a confirmação do PagBank recebida pelo servidor.
-      </p>
-      <a class="btn btn-primary" href="/">VOLTAR AO SITE</a>
-    </section>
+  <main class="card">
+    <div class="tag">GOD OF RUN • MEDUSA 100 KM</div>
+    <h1 id="title">VERIFICANDO PAGAMENTO...</h1>
+    <p id="message">Aguarde enquanto confirmamos sua inscrição diretamente com a Stripe.</p>
+    <div class="status" id="status">Consultando pagamento...</div>
+    <a class="btn" href="/">VOLTAR AO SITE</a>
   </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const sessionId = params.get("session_id");
+    const title = document.getElementById("title");
+    const message = document.getElementById("message");
+    const status = document.getElementById("status");
+
+    async function verifyPayment() {
+      if (!sessionId) {
+        title.textContent = "NÃO FOI POSSÍVEL VERIFICAR";
+        message.textContent = "A identificação do pagamento não foi encontrada.";
+        status.textContent = "Sessão ausente.";
+        return;
+      }
+
+      try {
+        const response = await fetch(`/api/verify-session?session_id=${encodeURIComponent(sessionId)}`);
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.error || "Falha na verificação.");
+
+        if (data.payment_status === "paid") {
+          title.textContent = "INSCRIÇÃO CONFIRMADA!";
+          message.textContent = "Seu pagamento foi confirmado. Guarde esta página como referência da sua inscrição.";
+          status.textContent = data.reference_id
+            ? `Pagamento aprovado • ${data.reference_id}`
+            : "Pagamento aprovado.";
+        } else {
+          title.textContent = "PAGAMENTO EM PROCESSAMENTO";
+          message.textContent = "A Stripe ainda não marcou este pagamento como concluído. Se você acabou de pagar, aguarde alguns instantes e atualize esta página.";
+          status.textContent = `Status: ${data.payment_status || data.status || "pendente"}`;
+        }
+      } catch (error) {
+        title.textContent = "NÃO FOI POSSÍVEL VERIFICAR";
+        message.textContent = "O checkout foi concluído, mas não conseguimos consultar o status agora.";
+        status.textContent = error.message;
+      }
+    }
+
+    verifyPayment();
+  </script>
 </body>
 </html>

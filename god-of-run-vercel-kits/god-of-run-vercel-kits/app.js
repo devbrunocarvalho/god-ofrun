@@ -99,7 +99,7 @@ form.addEventListener("submit", async (event) => {
     }
 
     if (!data.pay_url) {
-      throw new Error("O PagBank não retornou um link de pagamento.");
+      throw new Error("A Stripe não retornou um link de pagamento.");
     }
 
     window.location.href = data.pay_url;

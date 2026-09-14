@@ -1,0 +1,32 @@
+GOD OF RUN — STRIPE PRODUÇÃO
+
+Arquivos:
+- index.html ........ atualizado para informar Stripe
+- app.js ............ mantém seu formulário e redirecionamento
+- api/checkout.js ... cria Stripe Checkout em PRODUÇÃO
+- api/verify-session.js ... confirma o status do pagamento com a Stripe
+- sucesso.html ....... página que confirma pagamento aprovado
+
+VERCEL — VARIÁVEIS DE AMBIENTE OBRIGATÓRIAS
+
+STRIPE_SECRET_KEY = sua chave secreta LIVE, iniciando com sk_live_
+SITE_URL = URL pública do site, por exemplo https://seudominio.com
+
+IMPORTANTE
+1. Nunca coloque sk_live_ dentro de index.html ou app.js.
+2. O arquivo checkout.js desta pasta rejeita chaves sk_test_ de propósito.
+3. O Checkout usa automatic_payment_methods. Assim, a Stripe mostra os métodos
+   de pagamento que estiverem habilitados e elegíveis na sua conta.
+4. Se Pix estiver habilitado/elegível na sua conta Stripe, ele poderá aparecer
+   junto aos demais métodos disponíveis.
+5. O valor cobrado continua sendo R$ 60,00 ou R$ 120,00. O frete de R$ 9,99
+   não foi somado automaticamente porque o seu código original também não tinha
+   uma regra para decidir quando o frete se aplica.
+
+PASSOS
+1. Substitua index.html e app.js no projeto.
+2. Substitua api/checkout.js pelo novo arquivo.
+3. Adicione api/verify-session.js.
+4. Adicione sucesso.html na raiz.
+5. Configure STRIPE_SECRET_KEY e SITE_URL na Vercel.
+6. Faça novo deploy.
