@@ -92,7 +92,6 @@ export default async function handler(req, res) {
     params.set("client_reference_id", referenceId);
     params.set("customer_email", clean(customer.email));
     params.set("locale", "pt-BR");
-    params.set("automatic_payment_methods[enabled]", "true");
     params.set("success_url", `${normalizedSiteUrl}/sucesso.html?session_id={CHECKOUT_SESSION_ID}`);
     params.set("cancel_url", `${normalizedSiteUrl}/#inscricao`);
 
